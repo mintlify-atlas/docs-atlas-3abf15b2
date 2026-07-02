@@ -1,7 +1,7 @@
 ---
 title: "The Modifier API: Composable Layout and Style in Svelte"
 sidebarTitle: "Modifier"
-description: "Modifier is an immutable, chainable object that describes layout constraints, styling, and behavior — the core building block of every Compose Svelted component."
+description: "Modifier is an immutable, chainable object that describes layout, styling, and behavior — the core building block of Compose Svelted components."
 ---
 
 Every component in Compose Svelted accepts a `modifier` prop. Rather than scattering inline styles or class names across your markup, you describe what you want — padding, clipping, scrollability, click handling — through a fluent, immutable chain of calls. Modifiers do not produce CSS directly at the call site; they accumulate declarative intent that the component runtime resolves into styles and classes when it renders.

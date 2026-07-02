@@ -15,7 +15,7 @@ You will almost never instantiate `NavController` directly. The `rememberNavCont
 A route is a plain object with a single `path` string. It carries no behavior — it exists purely as a typed identifier that connects a controller call to a host registration.
 
 ```ts
-export type Route = {
+export type Route<T = unknown> = {
   path: string; // e.g. "login", "home", "details"
 };
 ```

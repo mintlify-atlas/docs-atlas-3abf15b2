@@ -1,14 +1,14 @@
 ---
-title: "Button Variants: Filled, Outlined, Text, Icon, and Check"
+title: "Button Variants: Filled, Tonal, CheckButton, and Stubs"
 sidebarTitle: "Buttons"
-description: "Compose Svelted provides eight button variants — Button, TextButton, TonalButton, IconButton, ButtonWithIcon, OutlinedButton, OutlinedButtonWithIcon, CheckButton, and OutlinedIconButton."
+description: "Compose Svelted provides Button, TonalButton, and CheckButton with full implementations, plus six placeholder stubs awaiting implementation."
 ---
 
-Compose Svelted's button family covers the full Material 3 button taxonomy. Every variant shares the same composable philosophy: slots accept any child content, `Modifier` handles layout, and `ColorToken` props keep colors tied to the active theme. Choose the variant that matches your visual hierarchy and interaction intent.
+Compose Svelted's button family follows the Material 3 button taxonomy. Three variants — `Button`, `TonalButton`, and `CheckButton` — are fully implemented with documented props and interactive behavior. Six additional variants (`TextButton`, `IconButton`, `ButtonWithIcon`, `OutlinedButton`, `OutlinedButtonWithIcon`, `OutlinedIconButton`) exist as placeholder stub files with no implementation yet. All fully-implemented variants share the same composable philosophy: slots accept any child content, `Modifier` handles layout, and `ColorToken` props keep colors tied to the active theme.
 
 ---
 
-## Button variants
+## Implemented button variants
 
 <Tabs>
   <Tab title="Button">
@@ -136,314 +136,6 @@ Compose Svelted's button family covers the full Material 3 button taxonomy. Ever
     ```
   </Tab>
 
-  <Tab title="TextButton">
-    `TextButton` is a transparent, text-only button for low-emphasis actions. It is exported from the library but its visual implementation follows the same prop shape as `Button` — no background, no elevation.
-
-    ### Props
-
-    <ParamField path="onClick" type="() => void" default="() => {}">
-      Click / tap handler.
-    </ParamField>
-
-    <ParamField path="modifier" type="Modifier" default="Modifier.empty()">
-      Layout modifier.
-    </ParamField>
-
-    <ParamField path="color" type="ColorToken | string" default="'primary'">
-      Text (foreground) color for the button label.
-    </ParamField>
-
-    ### Slot
-
-    | Slot | Description |
-    |------|-------------|
-    | `default` | Label text or inline content. |
-
-    ### Example
-
-    ```svelte
-    <script>
-      import { TextButton } from '@danielito1996/compose-svelted';
-    </script>
-
-    <TextButton onClick={() => console.log('dismissed')}>
-      Dismiss
-    </TextButton>
-
-    <TextButton onClick={() => console.log('learn more')} color="secondary">
-      Learn more
-    </TextButton>
-    ```
-  </Tab>
-
-  <Tab title="IconButton">
-    `IconButton` is a compact, icon-only action button. It is well-suited for toolbars and action rows where label text would be redundant.
-
-    ### Props
-
-    <ParamField path="onClick" type="() => void" default="() => {}">
-      Click handler.
-    </ParamField>
-
-    <ParamField path="modifier" type="Modifier" default="Modifier.empty()">
-      Layout modifier — typically used to set an explicit size.
-    </ParamField>
-
-    <ParamField path="color" type="ColorToken | string" default="'primary'">
-      Icon foreground color.
-    </ParamField>
-
-    ### Slot
-
-    | Slot | Description |
-    |------|-------------|
-    | `default` | The icon element (e.g., an `Icon` component). |
-
-    ### Example
-
-    ```svelte
-    <script>
-      import {
-        IconButton, Icon, Modifier,
-        ColorScheme, painterResource, Res
-      } from '@danielito1996/compose-svelted';
-    </script>
-
-    <IconButton
-      onClick={() => console.log('icon action')}
-      modifier={Modifier.size(48)}
-    >
-      <Icon
-        painter={painterResource(Res.raw('close.svg'))}
-        tint={ColorScheme.OnSurface}
-        modifier={Modifier.size(24)}
-      />
-    </IconButton>
-    ```
-  </Tab>
-
-  <Tab title="OutlinedButton">
-    `OutlinedButton` draws a visible border around its content with no fill — perfect for secondary actions that need visual definition without the weight of a filled button.
-
-    ### Props
-
-    <ParamField path="onClick" type="() => void" default="() => {}">
-      Click handler.
-    </ParamField>
-
-    <ParamField path="modifier" type="Modifier" default="Modifier.empty()">
-      Layout modifier.
-    </ParamField>
-
-    <ParamField path="color" type="ColorToken | string" default="'primary'">
-      Border and text color.
-    </ParamField>
-
-    <ParamField path="shape" type="'none' | 'extraSmall' | 'small' | 'medium' | 'large'" default="'large'">
-      Corner radius shape token.
-    </ParamField>
-
-    ### Slot
-
-    | Slot | Description |
-    |------|-------------|
-    | `default` | Label text or inline content. |
-
-    ### Example
-
-    ```svelte
-    <script>
-      import { OutlinedButton } from '@danielito1996/compose-svelted';
-    </script>
-
-    <OutlinedButton onClick={() => console.log('cancel')}>
-      Cancel
-    </OutlinedButton>
-
-    <OutlinedButton onClick={() => {}} color="error" shape="medium">
-      Delete account
-    </OutlinedButton>
-    ```
-  </Tab>
-
-  <Tab title="OutlinedIconButton">
-    `OutlinedIconButton` combines the outlined border style with icon-only content, useful for secondary icon actions that need a clear boundary.
-
-    ### Props
-
-    <ParamField path="onClick" type="() => void" default="() => {}">
-      Click handler.
-    </ParamField>
-
-    <ParamField path="modifier" type="Modifier" default="Modifier.empty()">
-      Layout modifier.
-    </ParamField>
-
-    <ParamField path="color" type="ColorToken | string" default="'primary'">
-      Border and icon color.
-    </ParamField>
-
-    ### Slot
-
-    | Slot | Description |
-    |------|-------------|
-    | `default` | Icon element. |
-
-    ### Example
-
-    ```svelte
-    <script>
-      import {
-        OutlinedIconButton, Icon, Modifier,
-        painterResource, Res, ColorScheme
-      } from '@danielito1996/compose-svelted';
-    </script>
-
-    <OutlinedIconButton
-      onClick={() => console.log('edit')}
-      modifier={Modifier.size(48)}
-    >
-      <Icon
-        painter={painterResource(Res.raw('edit.svg'))}
-        tint={ColorScheme.Primary}
-        modifier={Modifier.size(24)}
-      />
-    </OutlinedIconButton>
-    ```
-  </Tab>
-
-  <Tab title="ButtonWithIcon">
-    `ButtonWithIcon` is a pre-composed filled button that pairs a leading icon slot with a label. It follows the same filled-button aesthetics as `Button` but makes icon placement a first-class concern.
-
-    ### Props
-
-    <ParamField path="onClick" type="() => void" default="() => {}">
-      Click handler.
-    </ParamField>
-
-    <ParamField path="modifier" type="Modifier" default="Modifier.empty()">
-      Layout modifier.
-    </ParamField>
-
-    <ParamField path="color" type="ColorToken | string" default="'primary'">
-      Background fill color.
-    </ParamField>
-
-    <ParamField path="onColor" type="ColorToken | string" default="'onPrimary'">
-      Foreground (icon + label) color.
-    </ParamField>
-
-    <ParamField path="shape" type="'none' | 'extraSmall' | 'small' | 'medium' | 'large'" default="'large'">
-      Corner radius shape token.
-    </ParamField>
-
-    ### Slots
-
-    | Slot | Description |
-    |------|-------------|
-    | `icon` | Named slot for the leading icon element. |
-    | `default` | Button label text. |
-
-    ### Example
-
-    ```svelte
-    <script>
-      import {
-        ButtonWithIcon, Icon, Modifier,
-        painterResource, Res, ColorScheme
-      } from '@danielito1996/compose-svelted';
-    </script>
-
-    <ButtonWithIcon onClick={() => console.log('add')}>
-      <svelte:fragment slot="icon">
-        <Icon
-          painter={painterResource(Res.raw('add.svg'))}
-          tint={ColorScheme.OnPrimary}
-          modifier={Modifier.size(20)}
-        />
-      </svelte:fragment>
-      Add item
-    </ButtonWithIcon>
-    ```
-
-    You can also compose the icon manually inside the default `Button` slot using a `Row`:
-
-    ```svelte
-    <script>
-      import {
-        Button, Row, Icon, Text, Modifier,
-        Arrangement, Alignment, ColorScheme,
-        painterResource, Res
-      } from '@danielito1996/compose-svelted';
-    </script>
-
-    <Button onClick={() => {}}>
-      <Row
-        horizontalArrangement={Arrangement.spacedBy(8)}
-        verticalAlignment={Alignment.CenterVertically}
-      >
-        <Icon
-          painter={painterResource(Res.raw('send.svg'))}
-          tint={ColorScheme.OnPrimary}
-          modifier={Modifier.size(20)}
-        />
-        <Text>Send</Text>
-      </Row>
-    </Button>
-    ```
-  </Tab>
-
-  <Tab title="OutlinedButtonWithIcon">
-    `OutlinedButtonWithIcon` mirrors `ButtonWithIcon` but uses the outlined visual style — transparent background with a border.
-
-    ### Props
-
-    <ParamField path="onClick" type="() => void" default="() => {}">
-      Click handler.
-    </ParamField>
-
-    <ParamField path="modifier" type="Modifier" default="Modifier.empty()">
-      Layout modifier.
-    </ParamField>
-
-    <ParamField path="color" type="ColorToken | string" default="'primary'">
-      Border and label color.
-    </ParamField>
-
-    <ParamField path="shape" type="'none' | 'extraSmall' | 'small' | 'medium' | 'large'" default="'large'">
-      Corner radius shape token.
-    </ParamField>
-
-    ### Slots
-
-    | Slot | Description |
-    |------|-------------|
-    | `icon` | Named slot for the leading icon element. |
-    | `default` | Button label text. |
-
-    ### Example
-
-    ```svelte
-    <script>
-      import {
-        OutlinedButtonWithIcon, Icon, Modifier,
-        painterResource, Res, ColorScheme
-      } from '@danielito1996/compose-svelted';
-    </script>
-
-    <OutlinedButtonWithIcon onClick={() => console.log('export')}>
-      <svelte:fragment slot="icon">
-        <Icon
-          painter={painterResource(Res.raw('export.svg'))}
-          tint={ColorScheme.Primary}
-          modifier={Modifier.size(20)}
-        />
-      </svelte:fragment>
-      Export
-    </OutlinedButtonWithIcon>
-    ```
-  </Tab>
-
   <Tab title="CheckButton">
     `CheckButton` is a toggleable button that doubles as a checkbox with rich slot content. It maintains a `checked` boolean state, animating a visual checkmark indicator with `AnimatedVisibility` when the state changes. The background and foreground colors flip between `primary`/`onPrimary` (checked) and `surfaceVariant`/`onSurface` (unchecked).
 
@@ -516,14 +208,33 @@ Compose Svelted's button family covers the full Material 3 button taxonomy. Ever
 
 ---
 
-## Combining button variants
+## Placeholder stub variants
 
-A typical action bar uses multiple button types in a single `Row` to express a clear hierarchy: a primary `Button` for the main action, a `TonalButton` for a secondary action, and a `TextButton` for a dismiss path.
+The following six button components exist as empty files in the source repository. They have no implementation yet and therefore have no documented props. Do not rely on them in production — they are reserved for future releases.
+
+| Component | File | Status |
+|-----------|------|--------|
+| `TextButton` | `buttons/TextButton.svelte` | Placeholder stub — 0 bytes |
+| `IconButton` | `buttons/IconButton.svelte` | Placeholder stub — 0 bytes |
+| `ButtonWithIcon` | `buttons/ButtonWithIcon.svelte` | Placeholder stub — 0 bytes |
+| `OutlinedButton` | `buttons/OutlinedButton.svelte` | Placeholder stub — 0 bytes |
+| `OutlinedButtonWithIcon` | `buttons/OutlinedButtonWithIcon.svelte` | Placeholder stub — 0 bytes |
+| `OutlinedIconButton` | `buttons/OutlinedIconButton.svelte` | Placeholder stub — 0 bytes |
+
+<Warning>
+  These stub components contain no Svelte script, markup, or styles. Importing them will produce an empty element with no behavior. Props listed in any earlier version of this documentation for these variants were inaccurate and have been removed.
+</Warning>
+
+---
+
+## Combining implemented variants
+
+A typical action bar uses multiple button types in a single `Row` to express a clear hierarchy: a primary `Button` for the main action, a `TonalButton` for a secondary action, and a `CheckButton` to gate submission behind an agreement toggle.
 
 ```svelte
 <script>
   import {
-    Row, Column, Button, TonalButton, TextButton,
+    Row, Column, Button, TonalButton,
     CheckButton, Arrangement, Alignment, Modifier
   } from '@danielito1996/compose-svelted';
 
@@ -554,14 +265,10 @@ A typical action bar uses multiple button types in a single `Row` to express a c
     <TonalButton onClick={() => console.log('save draft')}>
       Save draft
     </TonalButton>
-
-    <TextButton onClick={() => console.log('cancel')}>
-      Cancel
-    </TextButton>
   </Row>
 </Column>
 ```
 
 <Tip>
-  All button components accept any Svelte content in their default slot. You can freely nest `Icon`, `Text`, `Row`, or even another `Surface` inside a button to build fully custom appearances while keeping the interaction semantics.
+  `Button` and `TonalButton` accept any Svelte content in their default slot. You can freely nest `Icon`, `Text`, `Row`, or even another `Surface` inside a button to build fully custom appearances while keeping the interaction semantics.
 </Tip>

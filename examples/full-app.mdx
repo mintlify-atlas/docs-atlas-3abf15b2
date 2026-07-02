@@ -1,7 +1,7 @@
 ---
 title: "Full App Example: Navigation, Screens, and Layouts"
 sidebarTitle: "Full App"
-description: "A complete multi-screen Svelte app using NavController, NavHost, composable routes, Scaffold, and AnimatedVisibility — from login to home to details."
+description: "A complete multi-screen Svelte app using NavController, NavHost, composable routes, and AnimatedVisibility — from login to home to details."
 ---
 
 This example walks through building a complete three-screen application with Compose Svelted's navigation system. Starting from a **Login** screen, the user is taken to a **Home** screen where they can navigate forward to a **Details** screen that receives typed arguments — and then pop back through the stack. Every transition is handled by `NavHost` and `rememberNavController`, mirroring the Jetpack Compose Navigation API.
@@ -217,7 +217,7 @@ With `mode="system"`, `ComposeTheme` reads `prefers-color-scheme` from the brows
 </Steps>
 
 <Note>
-  `ProfesionalLoginWithAnimation.svelte` in the playground shows how to combine this navigation setup with `AnimatedVisibility` to animate the login card appearing on mount. The card is wrapped in `AnimatedVisibility` with `enter={fadeIn()}` and `exit={fadeOut()}`, and a boolean state variable flips to `true` once the component initialises:
+  `ProfesionalLoginWithAnimation.svelte` in the playground shows how to combine this navigation setup with `AnimatedVisibility` to animate the login card appearing on mount. The card is wrapped in `AnimatedVisibility` with `enter={fadeIn()}` and `exit={fadeOut()}`, and a boolean state variable is set to `true` so the enter animation fires immediately on mount:
 
   ```svelte
   <script>
@@ -227,7 +227,7 @@ With `mode="system"`, `ComposeTheme` reads `prefers-color-scheme` from the brows
       fadeOut,
     } from "@danielito1996/compose-svelted";
 
-    // Flip to true on mount to trigger the enter animation
+    // Starts as true so the enter animation plays immediately on mount
     let showLogin = true;
   </script>
 

@@ -1,7 +1,7 @@
 ---
 title: "AnimatedContent: Crossfade Between Composables by State"
 sidebarTitle: "AnimatedContent"
-description: "AnimatedContent transitions between different UI states by watching a targetState value and crossfading content — used internally by NavHost for screen transitions."
+description: "AnimatedContent animates between UI states by watching targetState and applying a ContentTransition crossfade or slide on every change."
 ---
 
 `AnimatedContent` watches a `targetState` value and animates the transition whenever that value changes. While the outgoing state plays its exit CSS animation the incoming state is already mounted, creating a smooth crossfade between two pieces of UI. The transition style is controlled by a `ContentTransition` value, which encodes enter and exit inline styles together with a shared duration.
@@ -14,11 +14,11 @@ This component is the foundation for declarative state-driven animations in Comp
   The value that determines which content is currently active. Whenever this value changes, `AnimatedContent` triggers its transition sequence — playing the exit style on the outgoing content, then swapping to the new state and playing the enter style.
 </ParamField>
 
-<ParamField path="transition" type="ContentTransition" default="fade(320)">
-  The `ContentTransition` object that defines the enter inline style, the exit inline style, and how long the transition lasts in milliseconds. Defaults to a simple 320 ms opacity crossfade.
+<ParamField path="transition" type="ContentTransition" default="fade()">
+  The `ContentTransition` object that defines the enter inline style, the exit inline style, and how long the transition lasts in milliseconds. Defaults to a simple 300 ms opacity crossfade.
 
   <Note>
-    The default value `fade(320)` is applied internally. The `fade` factory function accepts any duration you pass; `fade()` without arguments uses **300 ms**.
+    The default value `fade()` is applied internally. The `fade` factory function accepts any duration you pass; `fade()` without arguments uses **300 ms**.
   </Note>
 </ParamField>
 
@@ -46,7 +46,7 @@ All three factories are exported from `@danielito1996/compose-svelted`.
   <Card title="fade(duration?)">
     Crossfades between states using opacity only. Accepts an optional `duration` in ms. Default **300 ms**.
   </Card>
-  <Card title="scaleFade(duration?)">
+  <Card title="scaleFade()">
     Combines a subtle scale (`0.95 → 1`) with an opacity crossfade. Fixed duration **220 ms**.
   </Card>
   <Card title="slideHorizontal()">

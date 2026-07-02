@@ -1,7 +1,7 @@
 ---
 title: "Login Screen Examples: Compose Svelted UI Patterns"
 sidebarTitle: "Login Screens"
-description: "Two complete login screen implementations using Compose Svelted: a clean Material-style form and a rich full-screen design with background image and overlay."
+description: "Two complete login screen implementations in Compose Svelted: a clean Material-style form and a rich full-screen design with background image and overlay."
 ---
 
 These examples demonstrate two production-ready login screen patterns built entirely with Compose Svelted components. The **Simple Login** follows a clean Material-style card layout centred on the viewport, while the **Rich Login** layers a full-screen background image behind a translucent overlay and a frosted-glass card — both using the same declarative component model.
@@ -142,7 +142,7 @@ The rich login screen uses the **overlay pattern**: a full-bleed `Box` stacks an
     painter="https://images.unsplash.com/photo-1519389950473-47ba0277781c"
     contentDescription="Background"
     contentScale={ContentScale.Crop}
-    modifier={Modifier.fillMaxSize().align(Alignment.Center)}
+    modifier={Modifier.fillMaxSize()}
   />
 
   <!-- Dark overlay + centred card -->
@@ -235,7 +235,7 @@ The outermost `Box` stacks its children like layers in a design tool — each ch
 </Note>
 
 <Tip>
-  Wrap the `Surface` card in `AnimatedVisibility` to animate it appearing when the page loads. Import `fadeIn` and `fadeOut` alongside `AnimatedVisibility` and bind the `visible` prop to a boolean that flips to `true` after mount:
+  Wrap the `Surface` card in `AnimatedVisibility` to animate it appearing when the page loads. Import `fadeIn` and `fadeOut` alongside `AnimatedVisibility` and bind the `visible` prop to a boolean — set it to `true` so the enter animation plays immediately on mount:
 
   ```svelte
   <script>
@@ -245,8 +245,7 @@ The outermost `Box` stacks its children like layers in a design tool — each ch
       fadeOut,
     } from "@danielito1996/compose-svelted";
 
-    let showLogin = false;
-    $effect(() => { showLogin = true; });
+    let showLogin = true;
   </script>
 
   <AnimatedVisibility visible={showLogin} enter={fadeIn()} exit={fadeOut()}>

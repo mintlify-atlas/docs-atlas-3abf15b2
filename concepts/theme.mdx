@@ -1,7 +1,7 @@
 ---
 title: "Theming with ComposeTheme and Material 3 Color Schemes"
 sidebarTitle: "Theme"
-description: "Compose Svelted uses a Material 3-inspired theme system with CSS custom properties, light/dark color schemes, typography scales, shapes, spacing, and elevation levels."
+description: "Compose Svelted uses a Material 3 theme system with CSS custom properties for colors, typography, shapes, spacing, and elevation levels."
 ---
 
 Compose Svelted models its theme system closely after Material Design 3. A single `<ComposeTheme>` component wraps your application and injects all design tokens as CSS custom properties on a root `<div>`. Components consume those properties at render time, so changing the theme — including switching between light and dark schemes — triggers a single reactive update that cascades through the entire tree without any JavaScript traversal.
@@ -43,7 +43,7 @@ Place `<ComposeTheme>` at the top of your component tree, above everything that 
 
 ## The `ComposeTheme` type
 
-A theme object carries five sub-systems. Every field is required; build partial overrides by spreading `defaultLightTheme` and replacing only what you need.
+A theme object carries five sub-systems. Every field is required when constructing a custom theme. See the [custom theme example](#custom-theme-example) below for a complete starting point.
 
 ```ts
 interface ComposeTheme {
@@ -147,36 +147,74 @@ Spread the default theme and override only the parts you need. The dark theme au
 
 ```ts
 // theme.ts
-import {
-  defaultLightTheme,
-  defaultDarkTheme,
-} from "@danielito1996/compose-svelted";
-import type { ComposeTheme } from "@danielito1996/compose-svelted";
+// Build theme objects that satisfy the ComposeTheme shape.
+// All five top-level fields (colorScheme, typography, shapes, spacing, elevation) are required.
+// Copy the typography block from the defaults below and adjust individual roles as needed.
 
-export const myLightTheme: ComposeTheme = {
-  ...defaultLightTheme,
+const fontFamily = "system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif";
+
+const baseTypography = {
+  displayLarge:   { fontFamily, fontSize: "57px", lineHeight: "64px", letterSpacing: "-0.25px", fontWeight: 400 },
+  displayMedium:  { fontFamily, fontSize: "45px", lineHeight: "52px", letterSpacing: "0px",     fontWeight: 400 },
+  displaySmall:   { fontFamily, fontSize: "36px", lineHeight: "44px", letterSpacing: "0px",     fontWeight: 400 },
+  headlineLarge:  { fontFamily, fontSize: "32px", lineHeight: "40px", letterSpacing: "0px",     fontWeight: 400 },
+  headlineMedium: { fontFamily, fontSize: "28px", lineHeight: "36px", letterSpacing: "0px",     fontWeight: 400 },
+  headlineSmall:  { fontFamily, fontSize: "24px", lineHeight: "32px", letterSpacing: "0px",     fontWeight: 400 },
+  titleLarge:     { fontFamily, fontSize: "22px", lineHeight: "28px", letterSpacing: "0px",     fontWeight: 400 },
+  titleMedium:    { fontFamily, fontSize: "16px", lineHeight: "24px", letterSpacing: "0.15px",  fontWeight: 500 },
+  titleSmall:     { fontFamily, fontSize: "14px", lineHeight: "20px", letterSpacing: "0.1px",   fontWeight: 500 },
+  bodyLarge:      { fontFamily, fontSize: "16px", lineHeight: "24px", letterSpacing: "0.5px",   fontWeight: 400 },
+  bodyMedium:     { fontFamily, fontSize: "14px", lineHeight: "20px", letterSpacing: "0.25px",  fontWeight: 400 },
+  bodySmall:      { fontFamily, fontSize: "12px", lineHeight: "16px", letterSpacing: "0.4px",   fontWeight: 400 },
+  labelLarge:     { fontFamily, fontSize: "14px", lineHeight: "20px", letterSpacing: "0.1px",   fontWeight: 500 },
+  labelMedium:    { fontFamily, fontSize: "12px", lineHeight: "16px", letterSpacing: "0.5px",   fontWeight: 500 },
+  labelSmall:     { fontFamily, fontSize: "11px", lineHeight: "16px", letterSpacing: "0.5px",   fontWeight: 500 },
+};
+
+const baseShapes    = { none: "0px", extraSmall: "2px", small: "4px", medium: "8px", large: "12px" };
+const baseSpacing   = { xs: "4px", sm: "8px", md: "16px", lg: "24px", xl: "32px" };
+const baseElevation = {
+  level0: "none",
+  level1: "0 1px 2px rgba(0,0,0,0.2)",
+  level2: "0 2px 6px rgba(0,0,0,0.2)",
+  level3: "0 6px 12px rgba(0,0,0,0.25)",
+  level4: "0 12px 24px rgba(0,0,0,0.3)",
+};
+
+export const myLightTheme = {
   colorScheme: {
-    ...defaultLightTheme.colorScheme,
     primary: "#0057B8",
     onPrimary: "#FFFFFF",
     secondary: "#005F73",
     onSecondary: "#FFFFFF",
+    tertiary: "#6750A4",
+    onTertiary: "#FFFFFF",
+    background: "#FFFFFF",
+    onBackground: "#1C1B1F",
+    surface: "#FFFFFF",
+    onSurface: "#1C1B1F",
+    surfaceVariant: "#F4F4F4",
+    onSurfaceVariant: "#D0D0D0",
+    outline: "#B0B0B0",
+    error: "#BA1A1A",
+    onError: "#FFFFFF",
   },
-  shapes: {
-    none: "0px",
-    extraSmall: "2px",
-    small: "4px",
-    medium: "8px",
-    large: "12px",
-  },
+  typography: baseTypography,
+  shapes: baseShapes,
+  spacing: baseSpacing,
+  elevation: baseElevation,
 };
 
-export const myDarkTheme: ComposeTheme = {
+export const myDarkTheme = {
   ...myLightTheme,
   colorScheme: {
-    ...defaultDarkTheme.colorScheme,
+    ...myLightTheme.colorScheme,
     primary: "#5EA9FF",
     onPrimary: "#003070",
+    background: "#080808",
+    onBackground: "#E6E6E6",
+    surface: "#101010",
+    onSurface: "#E6E6E6",
   },
 };
 ```

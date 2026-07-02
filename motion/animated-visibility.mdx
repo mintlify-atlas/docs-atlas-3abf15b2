@@ -1,7 +1,7 @@
 ---
 title: "AnimatedVisibility: Show and Hide Content with Transitions"
 sidebarTitle: "AnimatedVisibility"
-description: "AnimatedVisibility conditionally renders content with enter and exit animations driven by AnimationSpec — equivalent to Jetpack Compose's AnimatedVisibility."
+description: "AnimatedVisibility shows or hides slotted content with CSS enter and exit animations, controlled by AnimationSpec factory functions."
 ---
 
 `AnimatedVisibility` shows or hides its slotted content based on a `visible` boolean. Rather than abruptly mounting and unmounting the DOM node, it applies CSS class-based animations on the way in and on the way out, keeping transitions smooth and predictable. The animation behaviour on each side is fully controlled by an `AnimationSpec` value, so you can mix and match enter and exit styles freely.

@@ -21,7 +21,7 @@ The entire navigation system is built from three primitives.
 **Route** — A plain object with a `path` string. Routes have no behavior of their own; they are just typed identifiers that tie a controller call to a host registration.
 
 ```ts
-export type Route = { path: string };
+export type Route<T = unknown> = { path: string };
 ```
 
 **NavController** — Owns and mutates the backstack. Exposes `navigate()` to push a new entry and `popBackStack()` to remove the top one. The backstack is a Svelte `writable` store, so anything that subscribes to it updates automatically.

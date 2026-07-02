@@ -1,12 +1,12 @@
 ---
 title: "LazyColumn and LazyRow: Efficient List Rendering"
 sidebarTitle: "LazyColumn & LazyRow"
-description: "LazyColumn and LazyRow render lists of items efficiently, equivalent to Jetpack Compose's LazyColumn and LazyRow, scrolling vertically or horizontally."
+description: "LazyColumn and LazyRow virtualize long lists in Compose Svelted, rendering only the visible items to keep scrolling fast and memory usage low."
 ---
 
 `LazyColumn` and `LazyRow` are the virtualized list containers in Compose Svelted. Instead of rendering every item in the DOM at once, they calculate which items are currently visible inside their scroll viewport and render only that window — plus a small overscan buffer of 3 items on each edge to prevent blank flashes during fast scrolling.
 
-This makes them ideal for feeds, search results, message histories, or any list that could grow to hundreds of items. For short, bounded lists where all items should always be in the DOM, a plain `Column` or `Row` with `Modifier.verticalScroll(true)` is simpler and has no overhead.
+Both components scroll **vertically** (`overflow-y: auto`). They are ideal for feeds, search results, message histories, or any list that could grow to hundreds of items. For short, bounded lists where all items should always be in the DOM, a plain `Column` with `Modifier.verticalScroll(true)` is simpler and has no overhead.
 
 ## How virtualization works
 
@@ -29,7 +29,7 @@ Both `LazyColumn` and `LazyRow` share the same prop surface:
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` | `any[]` | `[]` | The full array of data to render. The component virtualizes over this array. |
-| `modifier` | `Modifier` | `Modifier.empty()` | Applied to the scroll container. Use this to constrain height/width, since an unconstrained container cannot scroll. |
+| `modifier` | `Modifier` | `Modifier.empty()` | Applied to the scroll container. Use this to constrain height, since an unconstrained container cannot scroll. |
 | `horizontalAlignment` | `HorizontalAlignment` | `Alignment.Start` | Cross-axis alignment of items within the visible window (`align-items`). |
 | `verticalArrangement` | `ArrangementValue` | `Arrangement.Start` | Controls the `gap` between rendered items. Only `Arrangement.spacedBy(n)` produces a gap; all other values produce `0 px`. |
 
@@ -76,7 +76,7 @@ Both components expose a single **default slot** with an `item` binding that car
 
 ## LazyRow
 
-`LazyRow` shares the same implementation and props as `LazyColumn`. The container scrolls vertically in the current implementation, making it well-suited for vertical carousels and stacked card feeds.
+`LazyRow` shares the same implementation and props as `LazyColumn`. It also scrolls **vertically** (`overflow-y: auto`), making it suitable for vertically-scrolling card stacks and feed variations where a distinct component name communicates intent. The container must have a bounded height.
 
 ```svelte
 <script>
@@ -91,7 +91,7 @@ Both components expose a single **default slot** with an `item` binding that car
 
 <LazyRow
   items={products}
-  modifier={Modifier.fillMaxWidth().height(400)}
+  modifier={Modifier.fillMaxSize()}
   horizontalAlignment={Alignment.Start}
   verticalArrangement={Arrangement.spacedBy(12)}
   let:item
@@ -105,7 +105,7 @@ Both components expose a single **default slot** with an `item` binding that car
 
 ## LazyColumn vs Column — when to use each
 
-| Concern | `Column` + `verticalScroll` | `LazyColumn` |
+| Concern | `Column` + `verticalScroll` | `LazyColumn` / `LazyRow` |
 |---|---|---|
 | List length | Tens of items | Hundreds or thousands |
 | All items in DOM | ✅ Yes | ❌ No — only visible window |

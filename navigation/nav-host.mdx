@@ -13,7 +13,7 @@ description: "NavHost renders the active screen from a NavController's backstack
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `navController` | `NavController` | required | The controller whose backstack this host renders. |
-| `routes` | `Array<{ route: Route, component: any }>` | required | Route-to-component mappings. Build this array with `composable()`. |
+| `routes` | `Array<{ route: { path: string }, component: any }>` | required | Route-to-component mappings. Build this array with `composable()`. |
 | `transition` | `ContentTransition` | `fade(320)` | The animated transition played between screen changes. |
 | `modifier` | `Modifier` | `Modifier.empty()` | Applied to the outer container `div` of the host. |
 
@@ -22,7 +22,7 @@ description: "NavHost renders the active screen from a NavController's backstack
 ```ts
 import { composable } from '@danielito1996/compose-svelted';
 
-composable(route: Route, factory: () => SvelteComponent): { route: Route, component: any }
+composable<T>(route: Route<T>, factory: () => any): { route: Route<T>, component: any }
 ```
 
 `composable` is a small helper that binds a route object to a component. The `factory` argument is a zero-argument function that returns the component class — the lazy-function form means you can use dynamic imports in a future version without changing the call site. For static imports the factory is simply `() => MyScreen`.
@@ -48,21 +48,22 @@ Declare the props you need with `export let` in the screen's `<script>` block. Y
 
 `NavHost` delegates animation to `AnimatedContent` internally. The `transition` prop accepts a `ContentTransition` value — a descriptor that `AnimatedContent` interprets when the `targetState` (the current route path) changes.
 
-Two built-in transitions are available out of the box:
+Three built-in transitions are available out of the box:
 
 ```ts
-import { fade, slideHorizontal } from '@danielito1996/compose-svelted';
+import { fade, slideHorizontal, scaleFade } from '@danielito1996/compose-svelted';
 
-fade(320)            // cross-fade over 320 ms (default)
-slideHorizontal(320) // slide left/right over 320 ms
+fade(320)         // cross-fade, accepts an optional duration in ms (default 300 ms)
+slideHorizontal() // slide left/right, fixed 300 ms duration
+scaleFade()       // scale + fade, fixed 220 ms duration
 ```
 
-Pass either to the `transition` prop of `NavHost`:
+Pass any of these to the `transition` prop of `NavHost`:
 
 ```svelte
 <NavHost
   navController={navController}
-  transition={slideHorizontal(320)}
+  transition={slideHorizontal()}
   routes={[...]}
 />
 ```
@@ -101,7 +102,7 @@ export const Details = { path: 'details' };
 <NavHost
   navController={navController}
   modifier={Modifier.fillMaxSize()}
-  transition={slideHorizontal(320)}
+  transition={slideHorizontal()}
   routes={[
     composable(Login,   () => LoginScreen),
     composable(Home,    () => HomeScreen),
