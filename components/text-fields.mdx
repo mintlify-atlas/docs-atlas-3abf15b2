@@ -1,0 +1,423 @@
+---
+title: "TextField and OutlinedTextField: Form Input Components"
+sidebarTitle: "Text Fields"
+description: "TextField (filled style) and OutlinedTextField provide controlled text input with floating labels, error states, supporting text, leading/trailing icon slots, and density options."
+---
+
+Compose Svelted ships two text field variants that match the Material 3 specification. `TextField` uses a filled surface with a bottom indicator line, and `OutlinedTextField` wraps the same internal `BaseTextField` with a full border. Both components are fully controlled — you own the `value` state and receive changes through `onValueChange`.
+
+---
+
+## TextField
+
+`TextField` is the filled-style input field. It renders a rounded container with a `surfaceVariant` background, a floating label that animates upward on focus or when the field has a value, and a bottom indicator line that shifts to the primary color when focused.
+
+### Props
+
+<ParamField path="value" type="string" default='""'>
+  The current text value of the field. `TextField` is a controlled component — bind this to a reactive variable and update it through `onValueChange`.
+</ParamField>
+
+<ParamField path="onValueChange" type="(v: string) => void" default="(v) => {}">
+  Called every time the input value changes. Receives the new string value.
+</ParamField>
+
+<ParamField path="label" type="string" default='""'>
+  Floating label text. Renders at full size inside the field when empty/unfocused, and animates to a small label above the input when focused or filled.
+</ParamField>
+
+<ParamField path="placeholder" type="string" default='""'>
+  Placeholder text shown inside the input while the field is focused but empty.
+</ParamField>
+
+<ParamField path="enabled" type="boolean" default="true">
+  When `false`, the field is visually dimmed and non-interactive.
+</ParamField>
+
+<ParamField path="isError" type="boolean" default="false">
+  Activates the error state: the label, indicator line, and supporting text all switch to the `error` color token.
+</ParamField>
+
+<ParamField path="floatingLabelScale" type="number" default="0.78">
+  Scale factor applied to the label when it floats to the top of the field. Defaults to `0.78` (78% of the original size).
+</ParamField>
+
+<ParamField path="singleLine" type="boolean" default="true">
+  When `true` renders a single-line `<input>`; when `false` renders a multi-line `<textarea>`.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyleToken" default="'bodyLarge'">
+  Typographic style applied to the input text. See the [Text Style tokens](/components/surface-text#textstyletoken-values) reference.
+</ParamField>
+
+<ParamField path="modifier" type="Modifier" default="Modifier.empty()">
+  Layout modifier applied to the outer field wrapper.
+</ParamField>
+
+<ParamField path="shape" type="Shape" default="RoundedCornerShape(12)">
+  Corner radius of the field container. Defaults to `RoundedCornerShape(12)` (12 px all corners).
+</ParamField>
+
+<ParamField path="supportingText" type="string | undefined" default="undefined">
+  Helper or error message rendered below the field. Uses `error` color when `isError` is `true`.
+</ParamField>
+
+<ParamField path="readOnly" type="boolean" default="false">
+  When `true`, the field is visible and focusable but its value cannot be changed by the user.
+</ParamField>
+
+<ParamField path="density" type="DensityToken" default="Density.Default">
+  Controls the vertical density of the field. Accepts `Density.Default` (56 px height) or `Density.Compact` (44 px height).
+</ParamField>
+
+<ParamField path="colors" type="TextFieldColors" default="TextFieldDefaults.filledColors()">
+  Color configuration object for every visual element of the field. Defaults to `TextFieldDefaults.filledColors()`. See [TextFieldDefaults](#textfielddefaults) for customisation.
+</ParamField>
+
+### Named slots
+
+| Slot | Description |
+|------|-------------|
+| `leadingIcon` | Content rendered to the left of the label/input area (e.g., a search icon). |
+| `trailingIcon` | Content rendered to the right of the input area (e.g., a clear button). |
+
+### Basic example
+
+```svelte
+<script>
+  import { TextField } from '@danielito1996/compose-svelted';
+
+  let email = '';
+</script>
+
+<TextField
+  value={email}
+  onValueChange={(v) => email = v}
+  label="Email"
+  placeholder="you@example.com"
+/>
+```
+
+### Multi-line field
+
+```svelte
+<script>
+  import { TextField, Modifier } from '@danielito1996/compose-svelted';
+
+  let bio = '';
+</script>
+
+<TextField
+  value={bio}
+  onValueChange={(v) => bio = v}
+  label="Bio"
+  placeholder="Tell us about yourself"
+  singleLine={false}
+  modifier={Modifier.fillMaxWidth()}
+/>
+```
+
+### Error state example
+
+```svelte
+<script>
+  import { TextField, Modifier } from '@danielito1996/compose-svelted';
+
+  let password = '';
+  $: isShort = password.length > 0 && password.length < 8;
+</script>
+
+<TextField
+  value={password}
+  onValueChange={(v) => password = v}
+  label="Password"
+  isError={isShort}
+  supportingText={isShort ? 'Password must be at least 8 characters.' : undefined}
+  modifier={Modifier.fillMaxWidth()}
+/>
+```
+
+### With leading and trailing icons
+
+```svelte
+<script>
+  import {
+    TextField, Icon, Modifier,
+    ColorScheme, painterResource, Res
+  } from '@danielito1996/compose-svelted';
+
+  let search = '';
+</script>
+
+<TextField
+  value={search}
+  onValueChange={(v) => search = v}
+  label="Search"
+  modifier={Modifier.fillMaxWidth()}
+>
+  <svelte:fragment slot="leadingIcon">
+    <Icon
+      painter={painterResource(Res.raw('search.svg'))}
+      tint={ColorScheme.OnSurfaceVariant}
+      modifier={Modifier.size(20)}
+    />
+  </svelte:fragment>
+  <svelte:fragment slot="trailingIcon">
+    <Icon
+      painter={painterResource(Res.raw('close.svg'))}
+      tint={ColorScheme.OnSurfaceVariant}
+      modifier={Modifier.size(20)}
+    />
+  </svelte:fragment>
+</TextField>
+```
+
+---
+
+## OutlinedTextField
+
+`OutlinedTextField` wraps `BaseTextField` in a bordered `<div>` instead of using a filled surface. It uses `transparent` as the container background and a visible border that transitions between `outline` (unfocused) and `primary` (focused) color tokens.
+
+### Props
+
+`OutlinedTextField` accepts the same props as `TextField`. The only behavioral difference is that it defaults to `TextFieldDefaults.outlinedColors()` and tracks focus internally to animate the border color.
+
+<ParamField path="value" type="string" default='""'>
+  Current text value (controlled).
+</ParamField>
+
+<ParamField path="onValueChange" type="(v: string) => void" default="(v) => {}">
+  Value change callback.
+</ParamField>
+
+<ParamField path="label" type="string" default='""'>
+  Floating label text.
+</ParamField>
+
+<ParamField path="placeholder" type="string" default='""'>
+  Placeholder shown while focused and empty.
+</ParamField>
+
+<ParamField path="enabled" type="boolean" default="true">
+  Interactive state.
+</ParamField>
+
+<ParamField path="isError" type="boolean" default="false">
+  Error state — turns label, border, and supporting text to the error color.
+</ParamField>
+
+<ParamField path="readOnly" type="boolean" default="false">
+  Read-only display mode.
+</ParamField>
+
+<ParamField path="singleLine" type="boolean" default="true">
+  Single-line input vs. textarea.
+</ParamField>
+
+<ParamField path="floatingLabelScale" type="number" default="0.78">
+  Floating label scale factor.
+</ParamField>
+
+<ParamField path="textStyle" type="TextStyleToken" default="'bodyLarge'">
+  Input typography style.
+</ParamField>
+
+<ParamField path="modifier" type="Modifier" default="Modifier.empty()">
+  Layout modifier applied to the outer bordered wrapper.
+</ParamField>
+
+<ParamField path="shape" type="Shape" default="RoundedCornerShape(12)">
+  Corner radius of the border.
+</ParamField>
+
+<ParamField path="supportingText" type="string | undefined" default="undefined">
+  Helper text below the field.
+</ParamField>
+
+<ParamField path="density" type="DensityToken" default="Density.Default">
+  Vertical density of the field.
+</ParamField>
+
+<ParamField path="colors" type="TextFieldColors" default="TextFieldDefaults.outlinedColors()">
+  Color configuration object. Defaults to `TextFieldDefaults.outlinedColors()`.
+</ParamField>
+
+### Named slots
+
+| Slot | Description |
+|------|-------------|
+| `leadingIcon` | Leading icon slot. |
+| `trailingIcon` | Trailing icon slot. |
+
+### Basic example
+
+```svelte
+<script>
+  import { OutlinedTextField, Modifier } from '@danielito1996/compose-svelted';
+
+  let username = '';
+</script>
+
+<OutlinedTextField
+  value={username}
+  onValueChange={(v) => username = v}
+  label="Username"
+  placeholder="@handle"
+  modifier={Modifier.fillMaxWidth()}
+/>
+```
+
+### Error state
+
+```svelte
+<script>
+  import { OutlinedTextField, Modifier } from '@danielito1996/compose-svelted';
+
+  let code = '';
+  $: isInvalid = code.length > 0 && !/^\d{6}$/.test(code);
+</script>
+
+<OutlinedTextField
+  value={code}
+  onValueChange={(v) => code = v}
+  label="Verification code"
+  isError={isInvalid}
+  supportingText={isInvalid ? 'Enter the 6-digit code from your email.' : undefined}
+/>
+```
+
+---
+
+## TextFieldDefaults
+
+`TextFieldDefaults` provides the default `TextFieldColors` objects for each field style. Call the appropriate factory method to get a sensible baseline and override individual color properties as needed.
+
+### `TextFieldDefaults.filledColors()`
+
+Returns a `TextFieldColors` object configured for `TextField`:
+
+| Property | Resolved token |
+|----------|---------------|
+| `container` | `surfaceVariant` |
+| `label` | `onSurfaceVariant` |
+| `placeholder` | `onSurfaceVariant` |
+| `text` | `onSurface` |
+| `cursor` | `primary` |
+| `indicatorFocused` | `primary` |
+| `indicatorUnfocused` | `onSurfaceVariant` |
+| `error` | `error` |
+
+### `TextFieldDefaults.outlinedColors()`
+
+Returns a `TextFieldColors` object configured for `OutlinedTextField`:
+
+| Property | Resolved token |
+|----------|---------------|
+| `container` | `transparent` |
+| `label` | `onSurfaceVariant` |
+| `placeholder` | `onSurfaceVariant` |
+| `text` | `onSurface` |
+| `cursor` | `primary` |
+| `indicatorFocused` | `primary` |
+| `indicatorUnfocused` | `outline` |
+| `borderFocused` | `primary` |
+| `borderUnfocused` | `outline` |
+| `error` | `error` |
+
+### TextFieldColors interface
+
+```ts
+interface TextFieldColors {
+  container: string;
+  label: string;
+  placeholder: string;
+  text: string;
+  cursor: string;
+  indicatorFocused: string;
+  indicatorUnfocused: string;
+  borderFocused?: string;   // OutlinedTextField only
+  borderUnfocused?: string; // OutlinedTextField only
+  error?: string;
+}
+```
+
+### Passing custom colors
+
+Override individual properties by spreading the defaults:
+
+```svelte
+<script>
+  import {
+    TextField, TextFieldDefaults
+  } from '@danielito1996/compose-svelted';
+
+  let name = '';
+
+  const customColors = {
+    ...TextFieldDefaults.filledColors(),
+    container: '#1a1a2e',
+    text: '#e0e0ff',
+    label: '#9090cc',
+    cursor: '#7c4dff',
+    indicatorFocused: '#7c4dff',
+  };
+</script>
+
+<TextField
+  value={name}
+  onValueChange={(v) => name = v}
+  label="Name"
+  colors={customColors}
+/>
+```
+
+---
+
+## Density
+
+`DensityToken` controls the vertical height of the field, which is useful in data-dense UIs such as tables or forms with many fields.
+
+```ts
+import { Density } from '@danielito1996/compose-svelted';
+
+Density.Default  // "default" — 56px field height, 88px min multiline height
+Density.Compact  // "compact" — 44px field height, 72px min multiline height
+```
+
+### Compact density example
+
+```svelte
+<script>
+  import {
+    Column, TextField, OutlinedTextField,
+    Arrangement, Modifier, Density
+  } from '@danielito1996/compose-svelted';
+
+  let first = '';
+  let last = '';
+</script>
+
+<Column
+  modifier={Modifier.padding(16)}
+  verticalArrangement={Arrangement.spacedBy(8)}
+>
+  <TextField
+    value={first}
+    onValueChange={(v) => first = v}
+    label="First name"
+    density={Density.Compact}
+    modifier={Modifier.fillMaxWidth()}
+  />
+  <OutlinedTextField
+    value={last}
+    onValueChange={(v) => last = v}
+    label="Last name"
+    density={Density.Compact}
+    modifier={Modifier.fillMaxWidth()}
+  />
+</Column>
+```
+
+<Note>
+  `Density.Comfortable` is not currently defined in `Density.ts`. Only `Density.Default` and `Density.Compact` are available.
+</Note>

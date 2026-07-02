@@ -1,0 +1,195 @@
+---
+title: "AnimatedVisibility: Show and Hide Content with Transitions"
+sidebarTitle: "AnimatedVisibility"
+description: "AnimatedVisibility conditionally renders content with enter and exit animations driven by AnimationSpec — equivalent to Jetpack Compose's AnimatedVisibility."
+---
+
+`AnimatedVisibility` shows or hides its slotted content based on a `visible` boolean. Rather than abruptly mounting and unmounting the DOM node, it applies CSS class-based animations on the way in and on the way out, keeping transitions smooth and predictable. The animation behaviour on each side is fully controlled by an `AnimationSpec` value, so you can mix and match enter and exit styles freely.
+
+## Props
+
+<ParamField path="visible" type="boolean" required>
+  When `true` the content is rendered and the enter animation runs. When switched to `false` the exit animation plays and the element is removed from the DOM only after the animation completes.
+</ParamField>
+
+<ParamField path="enter" type="AnimationSpec" default="fadeIn()">
+  The animation spec applied when the content becomes visible. Defaults to a 280 ms opacity fade-in.
+</ParamField>
+
+<ParamField path="exit" type="AnimationSpec" default="fadeOut()">
+  The animation spec applied when the content is hidden. Defaults to a 220 ms opacity fade-out. The DOM node is removed after `exit.duration` milliseconds.
+</ParamField>
+
+## How it works
+
+Internally, `AnimatedVisibility` keeps a `shouldRender` flag that tracks whether the DOM node is currently alive. When `visible` flips to `true`, `shouldRender` becomes `true` immediately and the enter animation starts on the next animation frame. When `visible` flips to `false`, the exit animation runs first; a `setTimeout` set to `exit.duration` flips `shouldRender` back to `false` only after the transition finishes.
+
+Each `AnimationSpec` carries three Tailwind CSS class strings and a duration in milliseconds:
+
+| Field | Purpose |
+|-------|---------|
+| `base` | Transition utilities — `transition-*`, `duration-[…ms]`, easing |
+| `from` | Initial CSS classes applied at the start of the animation |
+| `to` | Target CSS classes — the browser interpolates between `from` and `to` |
+| `duration` | Number of milliseconds; used to time DOM removal on exit |
+
+## Available AnimationSpec factory functions
+
+All factory functions are exported from `@danielito1996/compose-svelted`. Each accepts an optional `duration` parameter in milliseconds.
+
+<CardGroup cols={2}>
+  <Card title="fadeIn(duration?)">
+    Opacity `0 → 1`. Default duration **280 ms**, easing `ease-out`.
+  </Card>
+  <Card title="fadeOut(duration?)">
+    Opacity `1 → 0`. Default duration **220 ms**, easing `ease-in`.
+  </Card>
+  <Card title="scaleIn(duration?)">
+    Scale `0.95 → 1` combined with opacity `0 → 1`. Default **280 ms**, `ease-out`.
+  </Card>
+  <Card title="scaleOut(duration?)">
+    Scale `1 → 0.95` combined with opacity `1 → 0`. Default **220 ms**, `ease-in`.
+  </Card>
+  <Card title="slideIn(duration?, direction?)">
+    Translates from an offset back to `0` while fading in. Default **280 ms**, direction `"right"`. Direction options: `"left"`, `"right"`, `"up"`, `"down"`.
+  </Card>
+  <Card title="slideOut(duration?, direction?)">
+    Translates away from origin while fading out. Default **220 ms**, direction `"right"`. Direction options: `"left"`, `"right"`, `"up"`, `"down"`.
+  </Card>
+</CardGroup>
+
+## Examples
+
+### Toggle with default fade
+
+```svelte
+<script>
+  import { AnimatedVisibility } from '@danielito1996/compose-svelted';
+
+  let show = false;
+</script>
+
+<button onclick={() => show = !show}>Toggle</button>
+
+<AnimatedVisibility visible={show}>
+  <p>Hello!</p>
+</AnimatedVisibility>
+```
+
+### Mixed enter / exit animations
+
+```svelte
+<script>
+  import {
+    AnimatedVisibility,
+    fadeIn,
+    scaleOut
+  } from '@danielito1996/compose-svelted';
+
+  let show = false;
+</script>
+
+<button onclick={() => show = !show}>Toggle</button>
+
+<AnimatedVisibility visible={show} enter={fadeIn()} exit={scaleOut()}>
+  <Text>Hello!</Text>
+</AnimatedVisibility>
+```
+
+### Slide in from the left, slide out upward
+
+```svelte
+<script>
+  import {
+    AnimatedVisibility,
+    slideIn,
+    slideOut
+  } from '@danielito1996/compose-svelted';
+
+  let open = false;
+</script>
+
+<button onclick={() => open = !open}>Open panel</button>
+
+<AnimatedVisibility
+  visible={open}
+  enter={slideIn(300, 'left')}
+  exit={slideOut(220, 'up')}
+>
+  <div class="panel">Panel content</div>
+</AnimatedVisibility>
+```
+
+### Custom durations
+
+```svelte
+<script>
+  import {
+    AnimatedVisibility,
+    scaleIn,
+    scaleOut
+  } from '@danielito1996/compose-svelted';
+
+  let active = false;
+</script>
+
+<button onclick={() => active = !active}>Activate</button>
+
+<AnimatedVisibility
+  visible={active}
+  enter={scaleIn(400)}
+  exit={scaleOut(300)}
+>
+  <Card>This card scales in and out.</Card>
+</AnimatedVisibility>
+```
+
+### Driven by a CheckButton (real-world pattern)
+
+```svelte
+<script>
+  import {
+    AnimatedVisibility,
+    CheckButton,
+    Column,
+    Card,
+    Text,
+    TextStyle,
+    Arrangement,
+    Modifier,
+    fadeIn,
+    fadeOut
+  } from '@danielito1996/compose-svelted';
+
+  let enabled = false;
+</script>
+
+<Column verticalArrangement={Arrangement.spacedBy(16)} modifier={Modifier.padding(24)}>
+  <CheckButton
+    checked={enabled}
+    onCheckedChange={v => enabled = v}
+    modifier={Modifier.fillMaxWidth()}
+  >
+    <Text>Show advanced options</Text>
+  </CheckButton>
+
+  <AnimatedVisibility visible={enabled} enter={fadeIn()} exit={fadeOut()}>
+    <Card elevation={4} modifier={Modifier.fillMaxWidth()}>
+      <Column
+        verticalArrangement={Arrangement.spacedBy(8)}
+        modifier={Modifier.padding(16)}
+      >
+        <Text textStyle={TextStyle.TitleMedium}>Advanced options</Text>
+        <Text textStyle={TextStyle.BodyMedium}>
+          This content appears and disappears using AnimatedVisibility,
+          controlled by the CheckButton state.
+        </Text>
+      </Column>
+    </Card>
+  </AnimatedVisibility>
+</Column>
+```
+
+<Note>
+  The exit duration determines when the DOM node is removed. If you pass a very short `exit` duration, the browser may not complete the CSS transition before the element disappears. Always keep `exit.duration` equal to or slightly longer than the CSS transition you intend.
+</Note>

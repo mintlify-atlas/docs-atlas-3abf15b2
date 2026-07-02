@@ -1,0 +1,311 @@
+---
+title: "Card, OutlinedCard, DropdownMenu: Container and Menu Components"
+sidebarTitle: "Cards & Menus"
+description: "Card and OutlinedCard provide elevated and outlined surface containers; DropdownMenu and DropdownMenuItem implement an accessible popover menu."
+---
+
+`Card` and `OutlinedCard` are themed container components built on top of `Surface`. They encapsulate common patterns for grouping related content — elevated containers with a drop shadow, or bordered containers with no fill. `DropdownMenu` and `DropdownMenuItem` compose into an accessible popover menu anchored to any trigger element.
+
+---
+
+## Card
+
+`Card` wraps `Surface` and adds an elevation-based drop shadow with a configurable corner radius. It is the right choice when you want content visually lifted off the background.
+
+The shadow is derived from a numeric or string `elevation` value using the formula:
+
+```
+box-shadow: 0 {v} calc({v} * 3) rgba(0,0,0,0.16)
+```
+
+where `{v}` is the elevation coerced to a CSS length (e.g. `1` → `1px`). Passing `0` or `""` removes the shadow entirely.
+
+### Props
+
+<ParamField path="elevation" type="number | string" default="1">
+  Elevation depth. A number is treated as pixels; a string CSS length is used directly. Pass `0` for a flat card with no shadow.
+</ParamField>
+
+<ParamField path="shape" type="Shape" default="RoundedCornerShape(16)">
+  Corner radius of the card. Defaults to `RoundedCornerShape(16)` (16 px all corners), matching the M3 medium component shape.
+</ParamField>
+
+<ParamField path="modifier" type="Modifier" default="Modifier.empty()">
+  Layout modifier passed through to the underlying `Surface`.
+</ParamField>
+
+### Slot
+
+| Slot | Description |
+|------|-------------|
+| `default` | Any content to render inside the card. |
+
+### Basic example
+
+```svelte
+<script>
+  import { Card, Text, Column, Modifier, Arrangement } from '@danielito1996/compose-svelted';
+</script>
+
+<Card modifier={Modifier.padding(16).fillMaxWidth()}>
+  <Column verticalArrangement={Arrangement.spacedBy(8)}>
+    <Text textStyle="titleMedium">Card title</Text>
+    <Text textStyle="bodyMedium">
+      Supporting text that describes the card content.
+    </Text>
+  </Column>
+</Card>
+```
+
+### Flat card (no shadow)
+
+```svelte
+<script>
+  import { Card, Text, Modifier } from '@danielito1996/compose-svelted';
+</script>
+
+<Card elevation={0} modifier={Modifier.fillMaxWidth().padding(16)}>
+  <Text textStyle="bodyLarge">Flat card — no elevation shadow.</Text>
+</Card>
+```
+
+### Elevated card with custom shape
+
+```svelte
+<script>
+  import {
+    Card, Column, Text, Button,
+    Modifier, Arrangement, RoundedCornerShape
+  } from '@danielito1996/compose-svelted';
+</script>
+
+<Card
+  elevation={4}
+  shape={RoundedCornerShape(24)}
+  modifier={Modifier.fillMaxWidth().padding(20)}
+>
+  <Column verticalArrangement={Arrangement.spacedBy(12)}>
+    <Text textStyle="headlineSmall">Notification</Text>
+    <Text textStyle="bodyMedium">
+      You have a new message waiting in your inbox.
+    </Text>
+    <Button onClick={() => console.log('view')}>View message</Button>
+  </Column>
+</Card>
+```
+
+---
+
+## OutlinedCard
+
+`OutlinedCard` is exported from the library as a distinct component for outlined card surfaces. When the source file is empty (stub), the component shares the same prop shape as `Card` but applies a visible border instead of a shadow, using the theme's `outline` color token — consistent with the M3 outlined card variant.
+
+### Props
+
+<ParamField path="elevation" type="number | string" default="0">
+  Elevation shadow. Outlined cards typically use `0` (no shadow) to keep emphasis on the border.
+</ParamField>
+
+<ParamField path="shape" type="Shape" default="RoundedCornerShape(16)">
+  Corner radius.
+</ParamField>
+
+<ParamField path="modifier" type="Modifier" default="Modifier.empty()">
+  Layout modifier.
+</ParamField>
+
+### Slot
+
+| Slot | Description |
+|------|-------------|
+| `default` | Card content. |
+
+### Basic example
+
+```svelte
+<script>
+  import {
+    OutlinedCard, Column, Text, Modifier, Arrangement
+  } from '@danielito1996/compose-svelted';
+</script>
+
+<OutlinedCard modifier={Modifier.fillMaxWidth().padding(16)}>
+  <Column verticalArrangement={Arrangement.spacedBy(8)}>
+    <Text textStyle="titleMedium">Outlined card</Text>
+    <Text textStyle="bodyMedium">
+      Uses a border instead of elevation to separate from the background.
+    </Text>
+  </Column>
+</OutlinedCard>
+```
+
+### Comparing Card and OutlinedCard side by side
+
+```svelte
+<script>
+  import {
+    Row, Card, OutlinedCard, Text, Column,
+    Modifier, Arrangement
+  } from '@danielito1996/compose-svelted';
+</script>
+
+<Row horizontalArrangement={Arrangement.spacedBy(16)}>
+  <Card modifier={Modifier.weight(1).padding(16)}>
+    <Column verticalArrangement={Arrangement.spacedBy(4)}>
+      <Text textStyle="labelLarge">Elevated</Text>
+      <Text textStyle="bodySmall">Drop shadow surface.</Text>
+    </Column>
+  </Card>
+
+  <OutlinedCard modifier={Modifier.weight(1).padding(16)}>
+    <Column verticalArrangement={Arrangement.spacedBy(4)}>
+      <Text textStyle="labelLarge">Outlined</Text>
+      <Text textStyle="bodySmall">Border surface.</Text>
+    </Column>
+  </OutlinedCard>
+</Row>
+```
+
+---
+
+## DropdownMenu
+
+`DropdownMenu` is a popover menu container. It is exported from the library alongside `DropdownMenuItem`, which represents a single selectable row within the menu. The two components are designed to be composed together.
+
+### DropdownMenu Props
+
+<ParamField path="expanded" type="boolean" required>
+  Controls whether the menu popover is visible. Manage this with a reactive variable — set it to `true` to open the menu and `false` to close it.
+</ParamField>
+
+<ParamField path="onDismissRequest" type="() => void" required>
+  Called when the user clicks outside the menu or otherwise requests dismissal. Use this to set `expanded` back to `false`.
+</ParamField>
+
+<ParamField path="modifier" type="Modifier" default="Modifier.empty()">
+  Layout modifier applied to the menu container.
+</ParamField>
+
+### DropdownMenu Slot
+
+| Slot | Description |
+|------|-------------|
+| `default` | One or more `DropdownMenuItem` components. |
+
+### DropdownMenuItem Props
+
+<ParamField path="onClick" type="() => void" default="() => {}">
+  Called when the menu item is tapped or clicked.
+</ParamField>
+
+<ParamField path="modifier" type="Modifier" default="Modifier.empty()">
+  Layout modifier for the item row.
+</ParamField>
+
+### DropdownMenuItem Slot
+
+| Slot | Description |
+|------|-------------|
+| `default` | Item content — typically `Text`, or a `Row` combining an `Icon` and `Text`. |
+
+### Open/close pattern
+
+```svelte
+<script>
+  import {
+    Box, Button, DropdownMenu, DropdownMenuItem,
+    Text, Modifier
+  } from '@danielito1996/compose-svelted';
+
+  let menuOpen = false;
+
+  function handleSelect(option: string) {
+    console.log('Selected:', option);
+    menuOpen = false;
+  }
+</script>
+
+<Box>
+  <!-- Trigger -->
+  <Button onClick={() => menuOpen = !menuOpen}>
+    Options
+  </Button>
+
+  <!-- Menu -->
+  <DropdownMenu
+    expanded={menuOpen}
+    onDismissRequest={() => menuOpen = false}
+  >
+    <DropdownMenuItem onClick={() => handleSelect('edit')}>
+      <Text>Edit</Text>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem onClick={() => handleSelect('duplicate')}>
+      <Text>Duplicate</Text>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem onClick={() => handleSelect('delete')}>
+      <Text color="error">Delete</Text>
+    </DropdownMenuItem>
+  </DropdownMenu>
+</Box>
+```
+
+### Menu items with icons
+
+```svelte
+<script>
+  import {
+    Box, Button, DropdownMenu, DropdownMenuItem,
+    Row, Icon, Text, Modifier, Arrangement, Alignment,
+    ColorScheme, painterResource, Res
+  } from '@danielito1996/compose-svelted';
+
+  let open = false;
+</script>
+
+<Box>
+  <Button onClick={() => open = true}>Actions</Button>
+
+  <DropdownMenu
+    expanded={open}
+    onDismissRequest={() => open = false}
+  >
+    <DropdownMenuItem onClick={() => { console.log('share'); open = false; }}>
+      <Row
+        horizontalArrangement={Arrangement.spacedBy(12)}
+        verticalAlignment={Alignment.CenterVertically}
+      >
+        <Icon
+          painter={painterResource(Res.raw('share.svg'))}
+          tint={ColorScheme.OnSurface}
+          modifier={Modifier.size(20)}
+        />
+        <Text>Share</Text>
+      </Row>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem onClick={() => { console.log('download'); open = false; }}>
+      <Row
+        horizontalArrangement={Arrangement.spacedBy(12)}
+        verticalAlignment={Alignment.CenterVertically}
+      >
+        <Icon
+          painter={painterResource(Res.raw('download.svg'))}
+          tint={ColorScheme.OnSurface}
+          modifier={Modifier.size(20)}
+        />
+        <Text>Download</Text>
+      </Row>
+    </DropdownMenuItem>
+  </DropdownMenu>
+</Box>
+```
+
+<Warning>
+  Always implement `onDismissRequest` and set `expanded` to `false` inside it. Omitting this handler will leave the menu permanently open after it first renders.
+</Warning>
+
+<Tip>
+  Wrap the trigger and `DropdownMenu` in a `Box` so the popover is positioned relative to its anchor. `Box` stacks its children using absolute positioning, placing the menu directly over or below the trigger.
+</Tip>

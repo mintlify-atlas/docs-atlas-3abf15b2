@@ -1,0 +1,177 @@
+---
+title: "AnimatedContent: Crossfade Between Composables by State"
+sidebarTitle: "AnimatedContent"
+description: "AnimatedContent transitions between different UI states by watching a targetState value and crossfading content — used internally by NavHost for screen transitions."
+---
+
+`AnimatedContent` watches a `targetState` value and animates the transition whenever that value changes. While the outgoing state plays its exit CSS animation the incoming state is already mounted, creating a smooth crossfade between two pieces of UI. The transition style is controlled by a `ContentTransition` value, which encodes enter and exit inline styles together with a shared duration.
+
+This component is the foundation for declarative state-driven animations in Compose Svelted. It is also used internally by `NavHost` to animate screen-to-screen navigation.
+
+## Props
+
+<ParamField path="targetState" type="any" required>
+  The value that determines which content is currently active. Whenever this value changes, `AnimatedContent` triggers its transition sequence — playing the exit style on the outgoing content, then swapping to the new state and playing the enter style.
+</ParamField>
+
+<ParamField path="transition" type="ContentTransition" default="fade(320)">
+  The `ContentTransition` object that defines the enter inline style, the exit inline style, and how long the transition lasts in milliseconds. Defaults to a simple 320 ms opacity crossfade.
+
+  <Note>
+    The default value `fade(320)` is applied internally. The `fade` factory function accepts any duration you pass; `fade()` without arguments uses **300 ms**.
+  </Note>
+</ParamField>
+
+## How it works
+
+`AnimatedContent` renders its slot inside a positioned container that fills its parent:
+
+```
+position: relative; width: 100%; height: 100%; overflow: hidden;
+display: flex; flex-direction: column;
+```
+
+An inner `<div>` carries the inline CSS transition for `opacity` and `transform` using `transition.duration`. When `targetState` changes:
+
+1. `exiting` is set to `true` — the inner div switches to `transition.exit` styles.
+2. After `transition.duration` milliseconds, `currentKey` is updated to the new state and `exiting` resets to `false`, restoring `transition.enter` styles.
+
+Because the slot re-renders based on `targetState` (which in the slot content you control via `{#if}` or similar), the new UI is painted with the enter style as soon as the transition completes.
+
+## ContentTransition factory functions
+
+All three factories are exported from `@danielito1996/compose-svelted`.
+
+<CardGroup cols={3}>
+  <Card title="fade(duration?)">
+    Crossfades between states using opacity only. Accepts an optional `duration` in ms. Default **300 ms**.
+  </Card>
+  <Card title="scaleFade(duration?)">
+    Combines a subtle scale (`0.95 → 1`) with an opacity crossfade. Fixed duration **220 ms**.
+  </Card>
+  <Card title="slideHorizontal()">
+    Slides the outgoing content to the left (`translateX(-100%)`) while the incoming content fades in at its natural position. Fixed duration **300 ms**.
+  </Card>
+</CardGroup>
+
+### ContentTransition type reference
+
+```ts
+type ContentTransition = {
+  enter: string;   // Inline CSS applied when this state is the active one
+  exit: string;    // Inline CSS applied while this state is transitioning out
+  duration: number; // Milliseconds — controls both the CSS transition and the swap timer
+};
+```
+
+## Examples
+
+### Switching between two views
+
+```svelte
+<script>
+  import {
+    AnimatedContent,
+    scaleFade
+  } from '@danielito1996/compose-svelted';
+
+  let currentView: 'a' | 'b' = 'a';
+</script>
+
+<button onclick={() => currentView = currentView === 'a' ? 'b' : 'a'}>
+  Switch view
+</button>
+
+<AnimatedContent targetState={currentView} transition={scaleFade()}>
+  {#if currentView === 'a'}
+    <ViewA />
+  {:else}
+    <ViewB />
+  {/if}
+</AnimatedContent>
+```
+
+### Default fade transition
+
+```svelte
+<script>
+  import { AnimatedContent } from '@danielito1996/compose-svelted';
+
+  let state: 'A' | 'B' = 'A';
+</script>
+
+<button onclick={() => state = state === 'A' ? 'B' : 'A'}>
+  Change state
+</button>
+
+<AnimatedContent targetState={state}>
+  <Text textStyle={TextStyle.HeadlineMedium}>{state}</Text>
+</AnimatedContent>
+```
+
+### Horizontal slide (navigation-style)
+
+```svelte
+<script>
+  import {
+    AnimatedContent,
+    slideHorizontal
+  } from '@danielito1996/compose-svelted';
+
+  let page = 0;
+</script>
+
+<button onclick={() => page++}>Next page</button>
+
+<AnimatedContent targetState={page} transition={slideHorizontal()}>
+  {#if page === 0}
+    <PageOne />
+  {:else if page === 1}
+    <PageTwo />
+  {:else}
+    <PageThree />
+  {/if}
+</AnimatedContent>
+```
+
+### Extended fade with custom duration
+
+```svelte
+<script>
+  import {
+    AnimatedContent,
+    fade
+  } from '@danielito1996/compose-svelted';
+
+  let tab = 'overview';
+</script>
+
+<AnimatedContent targetState={tab} transition={fade(500)}>
+  {#if tab === 'overview'}
+    <OverviewTab />
+  {:else if tab === 'details'}
+    <DetailsTab />
+  {/if}
+</AnimatedContent>
+```
+
+## Usage with NavHost
+
+`NavHost` uses `AnimatedContent` internally to animate transitions between registered screens. You do not need to wrap `NavHost` in `AnimatedContent` yourself — the transition is already applied. You can however configure which `ContentTransition` `NavHost` uses by passing a `transition` prop.
+
+```svelte
+<script>
+  import {
+    NavHost,
+    scaleFade
+  } from '@danielito1996/compose-svelted';
+</script>
+
+<NavHost transition={scaleFade()}>
+  <!-- screen definitions -->
+</NavHost>
+```
+
+<Tip>
+  When using `AnimatedContent` directly, make sure the parent element has a defined height. The inner container uses `height: 100%` to fill its parent, so a parent with no height will collapse the transition area.
+</Tip>

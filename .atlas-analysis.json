@@ -1,0 +1,122 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Compose Svelted",
+  "projectDescription": "A Svelte UI component library that brings the Jetpack Compose mental model to the web — declarative layouts, immutable modifiers, structural motion, and compose-like navigation — without virtual DOM or Skia.",
+  "theme": "willow",
+  "primaryColor": "#fb4b1c",
+  "lightColor": "#fc732b",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/modifier",
+              "concepts/theme",
+              "concepts/alignment-arrangement"
+            ]
+          },
+          {
+            "group": "Layout Components",
+            "pages": [
+              "layouts/column-row-box",
+              "layouts/scaffold",
+              "layouts/lazy-column-row",
+              "layouts/spacer"
+            ]
+          },
+          {
+            "group": "UI Components",
+            "pages": [
+              "components/surface-text",
+              "components/buttons",
+              "components/text-fields",
+              "components/cards-menus",
+              "components/image-icon"
+            ]
+          },
+          {
+            "group": "Motion",
+            "pages": [
+              "motion/animated-visibility",
+              "motion/animated-content",
+              "motion/animation-specs"
+            ]
+          },
+          {
+            "group": "Navigation",
+            "pages": [
+              "navigation/overview",
+              "navigation/nav-controller",
+              "navigation/nav-host"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/login-screens",
+              "examples/full-app"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Jetpack Compose mental model ported to Svelte (Column, Row, Box, Scaffold)",
+    "Immutable, chainable Modifier API for describing layout and style intent",
+    "Type-safe Alignment and Arrangement tokens mirroring Jetpack Compose",
+    "Material 3-inspired theming with light/dark color schemes and CSS custom properties",
+    "AnimatedVisibility and AnimatedContent for structural declarative motion",
+    "NavController + NavHost for client-side navigation as state, no external router needed",
+    "RoundedCornerShape API for composable border-radius",
+    "LazyColumn and LazyRow for efficiently rendering long lists",
+    "CSS baseline contract for deterministic, browser-agnostic layout behavior",
+    "Zero virtual DOM overhead — built directly on Svelte 5"
+  ],
+  "publicApiSurface": [
+    "ComposeTheme (light, dark, mode props)",
+    "AppRoot",
+    "Column (modifier, horizontalAlignment, verticalArrangement)",
+    "Row (modifier, verticalAlignment, horizontalArrangement)",
+    "Box (modifier, contentAlignment)",
+    "Scaffold (modifier, contentPadding, fabAlignment, slots: topBar, bottomBar, floatingActionButton)",
+    "LazyColumn / LazyRow",
+    "Spacer",
+    "Surface (modifier, color)",
+    "Text (modifier, textStyle, color)",
+    "Button (modifier, color, onColor, shape, elevation, onClick)",
+    "TextButton / TonalButton / IconButton / ButtonWithIcon / OutlinedButton / OutlinedButtonWithIcon / CheckButton / OutlinedIconButton",
+    "Card / OutlinedCard",
+    "TextField (value, onValueChange, label, placeholder, enabled, isError, shape, density, colors)",
+    "OutlinedTextField",
+    "DropdownMenu / DropdownMenuItem",
+    "Image (painter, contentDescription, contentScale, modifier)",
+    "Icon (painter, tint, modifier)",
+    "AnimatedVisibility (visible, enter, exit)",
+    "AnimatedContent (targetState, transition)",
+    "NavHost (navController, routes, transition, modifier)",
+    "Modifier (padding, paddingHorizontal, paddingVertical, border, clickable, offset, verticalScroll, horizontalScroll, align, fillMaxWidth, fillMaxHeight, fillMaxSize, height, width, size, background, weight, marginTop, clip)",
+    "Alignment (Start, CenterHorizontally, End, Top, CenterVertically, Bottom, TopStart, Center, BottomEnd, ...)",
+    "Arrangement (Top, Bottom, Start, End, Center, SpaceBetween, SpaceAround, SpaceEvenly, spacedBy)",
+    "RoundedCornerShape(params)",
+    "rememberNavController(startDestination)",
+    "composable(route, factory)",
+    "ColorScheme (Primary, Secondary, Surface, OnSurface, Background, Outline, Error, ...)",
+    "fadeIn / fadeOut / scaleIn / scaleOut / slideIn / slideOut",
+    "fade / scaleFade / slideHorizontal (ContentTransitions)",
+    "painterResource(resourceName) / Res.raw / Res.image",
+    "baseline.css / baseline-safe.css"
+  ]
+}
